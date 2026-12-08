@@ -17,13 +17,13 @@ The table never forgets: win 90-minute matches with your formation and your five
 - **Pick your formation** (6 formations, 4 tactics — each with a printed trade-off) before every match.
 - **Play the 90 minutes** (30× clock — 3 minutes of play = 90 minutes of football). At every KOTA chance, choose: **Z shoot** (early), **X pass** (patient build-up), **C dribble** (work a better opening). At set pieces, pick a routine (1–5).
 - **Substitutions (S):** 3 per match — the bench is a roster, not a decision. A sub refreshes one tired player's legs for the run-in; it does not change the outcome.
-- **After every match:** the match report names what won or lost it, and the Season Ledger updates (position, points, goals, squad rating, form, top scorer, matches left).
+- **After every match:** the match report names what won or lost it, and the Season Ledger updates (position, points, goals, squad carry, form, top scorer, matches left).
 - **The Board (MANDAT DEWAN):** each phase the Board issues a mandate; bad results lower TRUST. **TRUST 0% = sacked, a real game over.**
 - **Training (spend layer):** prize points buy 3 training upgrades (Finishing, Fitness, Defensive Drill) — what you buy changes the optimal season plan.
 
 ## The carry
 
-**THE SQUAD — 16 players, rating 62/90.** It grows by winning and is LOST by injuries (−2 rating per injury) and red cards (suspended for the next match). Cap 90. The strip `SQUAD 62/90` is on every shot.
+**SQUAD is the season ledger: 62 base, +2 per win, +1 per clean sheet, −2 per injury, −3 while a player is suspended (cap 90). Match strength is the starters' average rating; the ledger is the story of the season.** On the shot run the strip SQUAD moves 66 → 74 → 79 (after MD3, after the SF, at the final); the strip names the cause of each deduction (latest injury, active suspension). Injuries on the run: GILANG (MD6), ILHAM (cup final). Suspension on the run: RIZKY (MD6, served MD7).
 
 ## Verified from the real sim (seed 8, one consistent run)
 
@@ -39,10 +39,10 @@ Open `game/index.html` in desktop Chrome. No network requests; keyboard + mouse.
 
 Real renders of the game's own code (`?shot=cover|choice|table|ledger`, seed 8):
 
-1. `1-cover.jpg` — MD4 away at PELITA, 87:00 — KOTA 1–0 on LUKMAN's 79' late winner, with the shoot/pass/dribble call, under the floodlights with the crowd on the pitch edges. The strip shows the real state before MD4 (TRUST 61%, FORM L-W-D, 4 PTS, FATIGUE 67%).
-2. `2-choice.jpg` — the formation screen before MD12 away at GARUDA — 8th in the league, TRUST 35%, the board's patience nearly gone: 5-3-2 + COUNTER + NEAR post, the proven choices (formation/tactics + set-piece routines); each formation card shows its dot-diagram, the selected shape has a gold border.
-3. `3-table.jpg` — the MD14 final league table + cup bracket at the end of the season, with the FORM W/D/L chips below.
-4. `4-ledger.jpg` — FINAL — CUP WINNERS + the final Season Ledger, the cup run (QF/SF/F all 1-0 vs PELITA/SINAR/OMBAK) and the training spend layer (28 PTS), gold cup emblem above the title.
+1. `1-cover.jpg` — MD4 away at PELITA, 87:00 — KOTA 1–0 on LUKMAN's 79' late winner, with the shoot/pass/dribble call, under the floodlights with the crowd on the pitch edges. The pitch shows numbered players with names, the KOTA ULTRAS banner, the enlarged chairman with the mandate letter, and a wide MANDAT DEWAN band carrying the live mandate ("avoid the bottom 2 by MD4") in large type. The strip shows the real state before MD4 (TRUST 61%, FORM L-W-D, 4 PTS, FATIGUE 67%).
+2. `2-choice.jpg` — the formation screen before MD12 away at GARUDA — 8th in the league, TRUST 35%, the board's patience nearly gone: 5-3-2 + COUNTER + NEAR post, the proven choices (formation/tactics + set-piece routines); each formation card shows its dot-diagram, the selected shape has a gold border. The clock reads 00:00 at kickoff; the venue line names GILANG injured.
+3. `3-table.jpg` — the MD14 final league table + cup bracket at the end of the season, with the roomier squad panel (all 16 players, name + live rating, in larger type) and the mandate line 'TITLE RACE: FAILED — the cup saved the season' below.
+4. `4-ledger.jpg` — FINAL — CUP WINNERS + the final Season Ledger, the cup run (QF/SF/F all 1-0 vs PELITA/SINAR/OMBAK) and the training spend layer (28 PTS), gold cup emblem above the title, three players lifting the cup below the gold rule.
 
 ## License
 

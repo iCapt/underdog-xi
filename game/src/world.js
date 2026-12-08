@@ -28,6 +28,15 @@
     season.matches = [];        // per-match records (KOTA matches only)
     season.rizkyGoals = 0;
     season.cleanSheets = 0;
+    // FIX PASS 6 (SQUAD cumulative carry): the displayed SQUAD is a season
+    // ledger number, NOT the engine rating. 62 base, +2 per win, +1 per clean
+    // sheet, -2 per injury (permanent), -3 while a player is suspended (next
+    // match only, restored once served). Cap 90, floor 50. The engine keeps
+    // using squadRating() (the starters' average) — see kotaOpts.
+    // SQUAD is the season ledger: 62 base, +2 per win, +1 per clean sheet, -2 per injury, -3 while a player is suspended (cap 90). Match strength is the starters' average rating; the ledger is the story of the season.
+    season.carry = 62;
+    season.carryInjuries = [];   // {name, match} in order — strip shows the latest
+    season.carrySusp = null;     // {name, serveIndex} while a suspension is active
     season.sacked = false;
     season.over = false;
     season.ending = null;       // 'champions' | 'cup winners' | 'mid-table' | 'sacked'
@@ -166,6 +175,27 @@
     season.trust = Math.max(0, Math.min(100, season.trust));
     if (season.trust <= 0) { season.sacked = true; season.over = true; season.ending = 'sacked'; }
 
+    // FIX PASS 6: update the cumulative SQUAD carry. Current match index is
+    // season.matches.length (the rec is pushed below). A red card's -3 is
+    // active for the next match only: serveIndex is the index of the match
+    // that serves it; when that match is applied, +3 restores it first.
+    // Injury -2 is permanent. Wins/clean sheets count league + cup alike.
+    if (season.carrySusp && season.carrySusp.serveIndex === season.matches.length) {
+      season.carry = Math.min(90, season.carry + 3);
+      season.carrySusp = null;
+    }
+    if (outcome === 'W') season.carry += 2;
+    if (og === 0) season.carry += 1;
+    if (result.injuredPlayer) {
+      season.carry -= 2;
+      season.carryInjuries.push({ name: result.injuredPlayer, match: season.matches.length });
+    }
+    if (result.suspendedPlayer) {
+      season.carry -= 3;
+      season.carrySusp = { name: result.suspendedPlayer, serveIndex: season.matches.length + 1 };
+    }
+    season.carry = Math.max(50, Math.min(90, season.carry));
+
     if (isCup) season.cupResults.push({ round: season.cupRound, opp: oppId, score: kg + '-' + og, outcome: outcome });
     var rec = {
       matchday: season.matchday, isCup: !!isCup, isLeague: !isCup, cupRound: isCup ? season.cupRound : null,
@@ -293,7 +323,7 @@
       position: ordinal(XI.positionOf(season, 'KOTA')) + ' / 8',
       points: season.points + ' PTS',
       goals: season.goalsFor + '-' + season.goalsAgainst,
-      squad: XI.squadRating(season.squad) + '/90',
+      squad: (typeof season.carry === 'number' ? season.carry : XI.squadRating(season.squad)) + '/90',
       form: season.form.join('-') || '-',
       topScorer: 'RIZKY ' + season.rizkyGoals + ' GOALS',
       matchesLeft: Math.max(0, 14 - season.matchday) + ' LEFT',

@@ -25,10 +25,10 @@
     shotPolicy: { formation: '532', tactic: 'COUNTER', routine: 'NEAR', policy: 'patient',
       subs: [{ minute: 60, kind: 'attacker', team: 'home' }, { minute: 75, kind: 'fresh', team: 'home' }] },
     captions: {
-      cover: 'MD4 away at PELITA - KOTA 1-0, 87:00. LUKMAN just scored the 79\' late winner; the strip shows the real state before MD4: TRUST 61%, FORM L-W-D, 4 PTS. Shoot, pass, or dribble?',
-      choice: 'MD12 away at GARUDA - pick the shape. 8th in the league, TRUST 35%, the board\'s patience nearly gone: 5-3-2 + COUNTER + NEAR post before the match that starts the rescue.',
-      table: 'MD14 final table - KOTA FC 7th on 13 points, 0 matches left. The cup bracket: QF won, SF won, FINAL won. Strip: SQUAD 62/90 - FORM L-W-D-L-W - MANDAT: title race by MD14 - TRUST 32%.',
-      ledger: 'FINAL - CUP WINNERS. 7th in the league, 13 points, 9-12, RIZKY 2 goals. TRUST 32% after the cup lifts the season.'
+      cover: 'MD4 away at PELITA - KOTA 1-0, 87:00. LUKMAN just scored the 79\' late winner; the strip shows the real state before MD4: TRUST 61%, FORM L-W-D, 4 PTS. The pitch shows numbered players with names, the KOTA ULTRAS banner, the enlarged chairman with the mandate letter, and a wide MANDAT DEWAN band carrying the live mandate (avoid the bottom 2 by MD4) in large type. Shoot, pass, or dribble?',
+      choice: 'MD12 away at GARUDA - pick the shape. 8th in the league, TRUST 35%, the board\'s patience nearly gone: 5-3-2 + COUNTER + NEAR post before the match that starts the rescue. The clock reads 00:00 at kickoff; the venue line names GILANG injured.',
+      table: 'MD14 final table - KOTA FC 7th on 13 points, 0 matches left. The cup bracket: QF won, SF won, FINAL won. Strip: SQUAD 79/90 (66 after MD3, 74 after the SF) - FORM L-W-D-L-W - TRUST 32%. Mandate line: \'TITLE RACE: FAILED — the cup saved the season\'. Roomier squad panel with all 16 players below, in larger type.',
+      ledger: 'FINAL - CUP WINNERS. 7th in the league, 13 points, 9-12, RIZKY 2 goals. TRUST 32% after the cup lifts the season. Three players lift the cup below the gold rule.'
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;

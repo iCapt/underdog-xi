@@ -1,1 +1,26 @@
-{"note":"One consistent run: seed 8, policy 532/COUNTER/NEAR/patient (the shot run). Seed deviation recorded: seed 1's real run loses the cup final 0-1 under 6 fixed + 3 adaptive policies, so shot 4 could not be the win-condition moment (W9); seed 8's run is real and deterministic (QF 1-0, SF 1-0, F 1-0, CUP WINNERS). Fix pass 5 (S3 progression): SS1/SS2 are staged from truncated seasons — the exact state the same seed-8 run had after MD3 / MD11 (proven genuine prefixes by probes/fp5-truncate-check.js). Strip values move across the frames (TRUST 61% -> 35% -> 32%, FORM L-W-D -> L-L-L-W-L -> L-W-D-L-W, PTS 4 -> 9 -> 13, PRIZE 4 -> 19 -> 28); SS3/SS4 stay on the full-season end state.","seed":8,"shots":[{"caption":"MD4 away at PELITA - KOTA 1-0, 87:00. LUKMAN just scored the 79' late winner; the strip shows the real state before MD4: TRUST 61%, FORM L-W-D, 4 PTS, FATIGUE 67%, under the floodlights with the crowd on the pitch edges. Shoot, pass, or dribble?","name":"1-cover.jpg","query":"?shot=cover"},{"caption":"MD12 away at GARUDA - pick the shape. 8th in the league, TRUST 35%, the board's patience nearly gone: 5-3-2 + COUNTER + NEAR post before the match that starts the rescue. Each formation card shows its dot-diagram; the selected shape has a gold border.","name":"2-choice.jpg","query":"?shot=choice"},{"caption":"MD14 final table - KOTA FC 7th on 13 points, 0 matches left. The cup bracket: QF won, SF won, FINAL won. Strip: SQUAD 62/90 - FORM L-W-D-L-W - MANDAT: title race by MD14 - TRUST 32%. Form chips W/D/L below.","name":"3-table.jpg","query":"?shot=table"},{"caption":"FINAL - CUP WINNERS. 7th in the league, 13 points, 9-12, RIZKY 2 goals. TRUST 32% after the cup lifts the season — cup run QF/SF/F all 1-0 vs PELITA/SINAR/OMBAK, training 28 PTS, gold cup emblem above the title.","name":"4-ledger.jpg","query":"?shot=ledger"}]}
+{
+  "note": "One consistent run: seed 8, policy 532/COUNTER/NEAR/patient (the shot run). Seed deviation recorded: seed 1's real run loses the cup final 0-1 under 6 fixed + 3 adaptive policies, so shot 4 could not be the win-condition moment (W9); seed 8's run is real and deterministic (QF 1-0, SF 1-0, F 1-0, CUP WINNERS). Fix pass 5 (S3 progression): SS1/SS2 are staged from truncated seasons \u2014 the exact state the same seed-8 run had after MD3 / MD11 (proven genuine prefixes by probes/fp5-truncate-check.js). Strip values move across the frames (TRUST 61% -> 35% -> 32%, FORM L-W-D -> L-L-L-W-L -> L-W-D-L-W, PTS 4 -> 9 -> 13, PRIZE 4 -> 19 -> 28, SQUAD 66 -> 74 -> 79); SS3/SS4 stay on the full-season end state.",
+  "seed": 8,
+  "shots": [
+    {
+      "caption": "MD4 away at PELITA - KOTA 1-0, 87:00. LUKMAN just scored the 79' late winner; the strip shows the real state before MD4: TRUST 61%, FORM L-W-D, 4 PTS, FATIGUE 67%, under the floodlights with the crowd on the pitch edges. The pitch shows numbered players with names, the KOTA ULTRAS banner, the enlarged chairman with the mandate letter, and a wide MANDAT DEWAN band carrying the live mandate (avoid the bottom 2 by MD4) in large type. Shoot, pass, or dribble?",
+      "name": "1-cover.jpg",
+      "query": "?shot=cover"
+    },
+    {
+      "caption": "MD12 away at GARUDA - pick the shape. 8th in the league, TRUST 35%, the board's patience nearly gone: 5-3-2 + COUNTER + NEAR post before the match that starts the rescue. Each formation card shows its dot-diagram; the selected shape has a gold border. The clock reads 00:00 at kickoff; the venue line names GILANG injured.",
+      "name": "2-choice.jpg",
+      "query": "?shot=choice"
+    },
+    {
+      "caption": "MD14 final table - KOTA FC 7th on 13 points, 0 matches left. The cup bracket: QF won, SF won, FINAL won. Strip: SQUAD 79/90 (66 after MD3, 74 after the SF) - FORM L-W-D-L-W - TRUST 32%. Mandate line: 'TITLE RACE: FAILED \u2014 the cup saved the season'. Roomier squad panel with all 16 players below, in larger type.",
+      "name": "3-table.jpg",
+      "query": "?shot=table"
+    },
+    {
+      "caption": "FINAL - CUP WINNERS. 7th in the league, 13 points, 9-12, RIZKY 2 goals. TRUST 32% after the cup lifts the season \u2014 cup run QF/SF/F all 1-0 vs PELITA/SINAR/OMBAK, training 28 PTS, gold cup emblem above the title, three players lifting the cup below the gold rule.",
+      "name": "4-ledger.jpg",
+      "query": "?shot=ledger"
+    }
+  ]
+}

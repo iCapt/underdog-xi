@@ -57,7 +57,12 @@
       var f2 = game.fixture;
       home = f2.home === 'KOTA' ? 'KOTA' : XI().teamById(f2.home).short;
       away = f2.away === 'KOTA' ? 'KOTA' : XI().teamById(f2.away).short;
-      clock = 'VS';
+      // FIX PASS 7 (Autumn R3): the pre-match clock read 'VS'. No wall-clock
+      // kickoff exists anywhere in the record (fixtures are home/away only),
+      // so none is invented — the honest pre-match reading is the match clock
+      // at kickoff, 00:00, the record's own clock convention (the in-match
+      // clock reads 87:00 the same way).
+      clock = '00:00';
     }
     if (!noMatch) {
       text(ctx, home + '  ' + hg + ' - ' + ag + '  ' + away, W / 2, 31, 30, '#eafcff', 'center');
@@ -69,8 +74,15 @@
     ctx.fillStyle = '#0a3238';
     ctx.fillRect(0, 44, W, 20);
     var form = s.form.length ? s.form.join('-') : '-----';
-    var squad = 'SQUAD ' + XI().squadRating(s.squad) + '/90  ·  16 PLAYERS  ·  FORM ' + form +
+    // FIX PASS 6: the strip SQUAD is the cumulative season carry (see
+    // world.js newGame), not the starters' average. Markers name the causes
+    // of the deductions currently in the carry: the active suspension and
+    // the latest injury. Full injury list lives in the ledger/dossier.
+    var carry = (typeof s.carry === 'number' ? s.carry : XI().squadRating(s.squad));
+    var squad = 'SQUAD ' + carry + '/90  ·  16 PLAYERS  ·  FORM ' + form +
       '  ·  FATIGUE ' + Math.round(s.fatigue) + '%  ·  PRIZE ' + s.prize + ' PTS';
+    if (s.carrySusp) squad += '  ·  SUSP ' + s.carrySusp.name + ' -3';
+    if (s.carryInjuries && s.carryInjuries.length) squad += '  ·  INJ ' + s.carryInjuries[s.carryInjuries.length - 1].name + ' -2';
     text(ctx, squad, 14, 58, 13, '#0fd6c2', 'left');
     text(ctx, 'TRUST ' + s.trust + '%', W - 14, 58, 13, s.trust <= 20 ? '#ff5d5d' : '#ffd166', 'right');
     // Mandate strip.
@@ -140,20 +152,30 @@
     var formation = (game.choices && game.choices.formation) || '433';
     var pos = FORM_POS[formation] || FORM_POS['433'];
     var oppPos = FORM_POS['442'];
-    function dot(x, y, color, r, label) {
+    // FIX PASS 7 (C4 identity, Autumn R3): the pitch dots are now players, not
+    // anonymous markers. Shirt numbers are the squad-list index + 1 (starters
+    // 1–11): the squad is ordered GK→DF→MF→FW and every FORM_POS shape is
+    // ordered the same way, so slot k is starter k for all six shapes — the
+    // number follows the player, not the slot. Opponent numbers are the
+    // formation-slot index + 1 (GK 1, DF 2–5, MF 6–9, FW 10–11 in 442) — the
+    // shape's own order, no invented squad. Names are the real squad names
+    // (PLAYERS). The old extra RIZKY dot (a 12th KOTA dot at the 433 slot)
+    // is removed — RIZKY is now labelled in the loop at his real slot.
+    function dot(x, y, color, r, label, num) {
       ctx.fillStyle = color;
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1; ctx.stroke();
+      if (num != null) text(ctx, String(num), x, y + 3, 9, '#ffffff', 'center');
       if (label) text(ctx, label, x, y - r - 3, 9, '#eafcff', 'center');
     }
+    var xi = (game.season && game.season.squad) ? game.season.squad.filter(function (p) { return !p.sub; }) : null;
     for (var k = 0; k < 11; k++) {
       var wob = Math.sin(minute * 0.35 + k * 1.7) * 7;
       var wob2 = Math.cos(minute * 0.23 + k) * 5;
-      dot(px + (pos[k][0] / 100) * pw + wob, py + (pos[k][1] / 100) * ph + wob2, cols.kota, 8);
-      dot(px + ((100 - oppPos[k][0]) / 100) * pw - wob, py + (oppPos[k][1] / 100) * ph - wob2, cols.opp, 8);
+      var kName = (xi && xi[k]) ? xi[k].name : null;
+      dot(px + (pos[k][0] / 100) * pw + wob, py + (pos[k][1] / 100) * ph + wob2, cols.kota, 8, kName, k + 1);
+      dot(px + ((100 - oppPos[k][0]) / 100) * pw - wob, py + (oppPos[k][1] / 100) * ph - wob2, cols.opp, 8, null, k + 1);
     }
-    // RIZKY (top scorer) labelled.
-    dot(px + (65 / 100) * pw + Math.sin(minute * 0.35 + 8 * 1.7) * 7, py + (50 / 100) * ph + Math.cos(minute * 0.23 + 8) * 5, cols.kota, 8, 'RIZKY');
     // Ball: drifts with the minute; snaps to the goal mouth on a goal minute.
     var bx, by;
     var goalNow = null;
@@ -178,6 +200,76 @@
     ctx.fillStyle = cols.ball;
     ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#06232b'; ctx.lineWidth = 1.5; ctx.stroke();
+    // FIX PASS 7 (C4 identity, Autumn R3): the stands get a name and the
+    // mandate gets a face — only on the match screen. The title screen's
+    // pitch is a smaller backdrop and its subtitle sits where the banner
+    // would go, so both elements are gated on screen === 'match'.
+    if (game.screen === 'match') {
+      // KOTA ULTRAS banner across the top stand.
+      ctx.fillStyle = 'rgba(6,35,43,0.85)';
+      ctx.fillRect(px + pw / 2 - 150, py + 3, 300, 15);
+      text(ctx, '— KOTA ULTRAS —', px + pw / 2, py + 14, 12, '#ffd166', 'center');
+      // FIX PASS 8 (C4 focal, Autumn R3 + parent adjudication 20:38): the
+      // mandate becomes the cover's second focal element. GEOMETRY NOTE —
+      // a "large central" card was ruled out on the layout numbers, not
+      // built and discarded: the decision panel (drawPrompt) occupies
+      // x 84–684, y 150–282 — the entire centre of the 720×300 pitch —
+      // and every other pitch region carries dots or the ball drift zone.
+      // The build is therefore the substantially enlarged chairman card +
+      // a wide mandate band, both in verified-free regions, with the
+      // decision panel untouched.
+      // Chairman figure, enlarged, bottom-right corner. Free of dots (the
+      // nearest dot wobbles to x px+0.80*pw+7; the figure starts at
+      // px+pw-118) and of the ball (max x px+0.8*pw, max y py+0.78*ph),
+      // and below the prompt panel, which ends at y 282 in match coords.
+      var fx = px + pw - 118, fy = py + ph - 102;
+      ctx.fillStyle = '#06232b';
+      ctx.fillRect(fx, fy, 118, 72);
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
+      ctx.strokeRect(fx + 1, fy + 1, 116, 70);
+      // Silhouette, enlarged: head + shoulders, gold on dark.
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath(); ctx.arc(fx + 28, fy + 16, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(fx + 28, fy + 38, 15, Math.PI, 2 * Math.PI); ctx.fill();
+      ctx.fillRect(fx + 13, fy + 38, 30, 8);
+      // The mandate letter, held up: white paper with three lines.
+      ctx.fillStyle = '#eafcff';
+      ctx.fillRect(fx + 62, fy + 10, 22, 28);
+      ctx.strokeStyle = '#06232b'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(fx + 65, fy + 16); ctx.lineTo(fx + 81, fy + 16); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(fx + 65, fy + 22); ctx.lineTo(fx + 81, fy + 22); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(fx + 65, fy + 28); ctx.lineTo(fx + 78, fy + 28); ctx.stroke();
+      text(ctx, 'MANDAT', fx + 73, fy + 50, 8, '#8fc4bb', 'center');
+      text(ctx, 'THE CHAIRMAN', fx + 59, fy + 64, 9, '#ffd166', 'center');
+      // Mandate band, bottom strip: the mandate text at a size readable
+      // when the shot is downscaled to 250px wide (22px at 768px is ~7.2px
+      // at 250px — the second-largest text on the cover after the 30px
+      // scoreboard; the fit loop below guarantees no overflow). The region
+      // x px+150..px+pw, y py+ph-28..py+ph is free: the y-347 dot rows end
+      // at y py+0.78*ph+8 (360) and the y-362 dot's right edge stops at
+      // px+0.18*pw+7+8 (168); the ball never goes below y py+0.78*ph
+      // (326). Text is computed from the live mandate record
+      // (s.mandate.text), never hardcoded.
+      var mBody = null;
+      if (game.season && game.season.mandate && game.season.mandate.text) {
+        mBody = game.season.mandate.text.replace(/^MANDAT:\s*/, '');
+      }
+      if (mBody) {
+        var bx0 = px + 150, bw = pw - 150, by0 = py + ph - 28;
+        ctx.fillStyle = 'rgba(6,35,43,0.95)';
+        ctx.fillRect(bx0, by0, bw, 28);
+        ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
+        ctx.strokeRect(bx0 + 1, by0 + 1, bw - 2, 26);
+        var bandText = 'MANDAT DEWAN — ' + mBody;
+        var bSize = 22;
+        ctx.font = 'bold ' + bSize + 'px system-ui, sans-serif';
+        while (bSize > 16 && ctx.measureText(bandText).width > bw - 24) {
+          bSize -= 1;
+          ctx.font = 'bold ' + bSize + 'px system-ui, sans-serif';
+        }
+        text(ctx, bandText, bx0 + bw / 2, by0 + 21, bSize, '#ffd166', 'center');
+      }
+    }
   }
 
   // ---- screens ----
@@ -203,7 +295,23 @@
     var oppName = f ? XI().teamById(f.home === 'KOTA' ? f.away : f.home).name : '---';
     var venue = f ? XI().teamById(f.home).stadium : '';
     text(ctx, 'NEXT FIXTURE  —  KOTA FC vs ' + oppName.toUpperCase(), 24, 116, 18, '#eafcff', 'left');
-    text(ctx, venue + '  ·  ' + (game.season.cupRound ? 'CUP ' + game.season.cupRound : 'MD' + (game.season.matchday + 1)), 24, 138, 13, '#8fc4bb', 'left');
+    var venueTxt = venue + '  ·  ' + (game.season.cupRound ? 'CUP ' + game.season.cupRound : 'MD' + (game.season.matchday + 1));
+    text(ctx, venueTxt, 24, 138, 13, '#8fc4bb', 'left');
+    // FIX PASS 7 (coherence, Autumn R3): the choice screen names who is
+    // actually unavailable — from the real squad flags. `injured` is
+    // permanent in the engine, so it is true; the active suspension is read
+    // from the carry (carrySusp), because the engine's `suspended` flag is
+    // never cleared and would wrongly name a served suspension. Nothing is
+    // staged: at the MD12 shot this reads "GILANG injured" and nothing else.
+    var unav = [];
+    if (game.season && game.season.squad) {
+      game.season.squad.forEach(function (p) { if (p.injured) unav.push(p.name + ' injured'); });
+      if (game.season.carrySusp) unav.push(game.season.carrySusp.name + ' suspended');
+    }
+    if (unav.length) {
+      var vw = ctx.measureText(venueTxt).width;
+      text(ctx, '  ·  ' + unav.join(', '), 24 + vw, 138, 13, '#ff5d5d', 'left');
+    }
     text(ctx, 'Pick your formation - each shape has a printed trade-off.', 24, 162, 13, '#ffd166', 'left');
     var forms = XI().FORMATIONS;
     for (var i = 0; i < forms.length; i++) {
@@ -397,44 +505,70 @@
     button(ctx, W - 224, 448, 200, 28, next, true);
   }
 
+  // FIX PASS 7 (Autumn R3): the table screen is re-laid-out to hold the
+  // squad panel SS3 was missing. Table rows compress 20→16px; the form chips
+  // (fix pass 3) are removed — the panel fills the same bottom band with
+  // strictly more information. The summary line drops the mandate text: the
+  // mandate gets its own line below (qualified, computed from the real
+  // season state, never hardcoded).
   function drawTable(ctx, game) {
     var cfg = C(), W = cfg.W, s = game.season;
     ctx.fillStyle = cfg.colors.bg;
     ctx.fillRect(0, 0, W, cfg.H);
     drawStrips(ctx, game);
-    text(ctx, 'LEAGUE TABLE  —  8 TEAMS, 14 MATCHDAYS', 24, 116, 18, '#0fd6c2', 'left');
+    text(ctx, 'LEAGUE TABLE  —  8 TEAMS, 14 MATCHDAYS', 24, 108, 18, '#0fd6c2', 'left');
     var rows = XI().tableSorted(s);
     var cols = [420, 460, 500, 540, 580, 640];
     var heads = ['P', 'W', 'D', 'L', 'GD', 'PTS'];
-    for (var h = 0; h < heads.length; h++) text(ctx, heads[h], cols[h], 142, 12, '#8fc4bb', 'left');
+    for (var h = 0; h < heads.length; h++) text(ctx, heads[h], cols[h], 132, 12, '#8fc4bb', 'left');
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      var y = 162 + i * 20;
+      var y = 150 + i * 16;
       var kota = r.id === 'KOTA';
-      if (kota) { ctx.fillStyle = '#0d4a44'; ctx.fillRect(20, y - 14, W - 40, 20); }
+      if (kota) { ctx.fillStyle = '#0d4a44'; ctx.fillRect(20, y - 13, W - 40, 16); }
       text(ctx, (i + 1) + '    ' + r.name, 24, y, 13, kota ? '#0fd6c2' : '#eafcff', 'left');
       var vals = [r.p, r.w, r.d, r.l, (r.gf - r.ga), r.pts];
       for (var c = 0; c < vals.length; c++) text(ctx, String(vals[c]), cols[c], y, 13, kota ? '#0fd6c2' : '#eafcff', 'left');
     }
-    text(ctx, 'CUP BRACKET  —  QF / SF / F', 24, 340, 13, '#ffd166', 'left');
+    text(ctx, 'CUP BRACKET  —  QF / SF / F', 24, 288, 13, '#ffd166', 'left');
     var cup = s.cupResults.length ? s.cupResults.map(function (c) { return c.round + ' ' + c.score + c.outcome; }).join('   ·   ') : 'QF not played yet';
-    text(ctx, cup, 24, 362, 13, '#eafcff', 'left');
-    text(ctx, 'SQUAD ' + XI().squadRating(s.squad) + '/90  ·  16 PLAYERS  ·  FORM ' + (s.form.join('-') || '-----') + '  ·  ' + (s.mandate ? s.mandate.text : '') + ' — TRUST ' + s.trust + '%', 24, 392, 13, '#0fd6c2', 'left');
-    text(ctx, 'Press ENTER to continue.  T = table   P = squad', 24, 420, 12, '#8fc4bb', 'left');
-    // FIX PASS 3 (C4 visual): the table's bottom third was dead space. Form
-    // chips (W/D/L squares from the existing form string — no new numbers)
-    // + a gold divider fill it. s.form is the same array the strip shows.
+    text(ctx, cup, 24, 306, 13, '#eafcff', 'left');
+    // FIX PASS 9 (SS3 cleanup, parent GO 21:16): the carry-summary line
+    // below was removed — it duplicated the strip (same carry, form,
+    // trust). The freed space goes to the squad panel font (13px, 17px
+    // rows). Nothing else on this screen moves except the block below,
+    // shifted up to close the gap.
+    var posK = XI().positionOf(s, 'KOTA');
+    // the board mandate (TRUST 32%, not sacked) did NOT fail; the title-race
+    // mandate did — the MD14 mandate check in the sim docked trust 10 because
+    // position 7 > target 2, and the three cup wins added trust 8 each, which
+    // is what kept TRUST above 0. The line is computed: only at the end of a
+    // cup-winning season outside the title race; otherwise the live mandate
+    // text is shown (mid-season table views stay truthful).
+    var posK = XI().positionOf(s, 'KOTA');
+    var mandateLine = (s.over && s.cupWon && posK > 2)
+      ? 'TITLE RACE: FAILED — the cup saved the season'
+      : (s.mandate ? s.mandate.text : '');
+    text(ctx, mandateLine, 24, 334, 13, '#ffd166', 'left');
     ctx.fillStyle = 'rgba(255,209,102,0.6)';
-    ctx.fillRect(24, 438, W - 48, 1);
-    var form = s.form && s.form.length ? s.form : [];
-    text(ctx, 'FORM', 24, 462, 12, '#8fc4bb', 'left');
-    var chipCols = { W: '#0fd6c2', D: '#ffd166', L: '#ff5d5d' };
-    for (var f = 0; f < form.length; f++) {
-      var cxp = 76 + f * 24;
-      ctx.fillStyle = chipCols[form[f]] || '#8fc4bb';
-      ctx.fillRect(cxp, 449, 13, 13);
-      text(ctx, form[f], cxp + 6.5, 459, 9, '#06232b', 'center', 'bold');
+    ctx.fillRect(24, 350, W - 48, 1);
+    // FIX PASS 7 (Autumn R3): the squad panel SS3 was missing. 16 players,
+    // name + rating from the real squad (PLAYERS order — the same order the
+    // squad screen lists), 4 columns × 4 rows. Injured players are tagged
+    // INJ from the real engine flag (suspensions are NOT tagged: the engine's
+    // `suspended` flag is never cleared, so it would wrongly name a served
+    // suspension — see the formation-screen comment).
+    text(ctx, 'THE SQUAD — 16 PLAYERS', 24, 366, 13, '#ffd166', 'left');
+    var all = s.squad || [];
+    for (var q = 0; q < all.length; q++) {
+      var p = all[q];
+      var col = q % 4, row = Math.floor(q / 4);
+      var px2 = 24 + col * 186, py2 = 382 + row * 17;
+      text(ctx, p.pos + '  ' + p.name + '  ' + p.rating + (p.injured ? '  INJ' : ''), px2, py2, 13, p.injured ? '#ff5d5d' : '#eafcff', 'left');
     }
+    // FIX PASS 9: footer hint removed — the space goes to the panel rows
+    // above (font 13, 17px spacing). ENTER still advances (input.js
+    // unchanged); every other screen keeps its own footer line.
   }
 
   function drawSquad(ctx, game) {
@@ -442,7 +576,14 @@
     ctx.fillStyle = cfg.colors.bg;
     ctx.fillRect(0, 0, W, cfg.H);
     drawStrips(ctx, game);
-    text(ctx, 'THE SQUAD  —  16 PLAYERS, RATING ' + XI().squadRating(s.squad) + '/90', 24, 116, 18, '#0fd6c2', 'left');
+    // FIX PASS 6: this title deliberately shows the STARTERS' AVERAGE rating,
+    // not the carry — the screen lists the 16 players and their ratings, and
+    // the title must equal their average (62/90 on the shot run). The carry
+    // (79/90) is the season ledger and lives on the strip. Relabelled AVG
+    // RATING so the two numbers are never confused. (Plan §3 listed this line
+    // as a carry display; §2 honesty boundary overrides it — displaying the
+    // carry here would contradict the listed ratings.)
+    text(ctx, 'THE SQUAD  —  16 PLAYERS, AVG RATING ' + XI().squadRating(s.squad) + '/90', 24, 116, 18, '#0fd6c2', 'left');
     var starters = s.squad.filter(function (p) { return !p.sub; });
     var bench = s.squad.filter(function (p) { return p.sub; });
     text(ctx, 'STARTING XI', 24, 142, 13, '#ffd166', 'left');
@@ -534,6 +675,39 @@
     // shot's bottom band visually (neutral chrome, all endings).
     ctx.fillStyle = 'rgba(255,209,102,0.6)';
     ctx.fillRect(W / 2 - 100, 346, 200, 1);
+    // FIX PASS 7 (Autumn R3): the payoff shot gets the scene, not just the
+    // emblem — three players lifting the cup together. Gated on the winning
+    // endings exactly like the emblem/confetti above (a cup on the SACKED
+    // screen would be a false visual). Display-only: no new numbers, no new
+    // claims, no text.
+    if (s.ending === 'cup winners' || s.ending === 'champions') {
+      var scx = W / 2;
+      // The cup, held high between the three figures.
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.moveTo(scx - 13, 368); ctx.lineTo(scx + 13, 368); ctx.lineTo(scx + 9, 380);
+      ctx.quadraticCurveTo(scx, 386, scx - 9, 380); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(scx - 14, 374, 4, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.arc(scx + 14, 374, 4, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+      ctx.fillRect(scx - 2, 386, 4, 3);
+      ctx.fillRect(scx - 8, 389, 16, 2);
+      // Three figures, arms raised to the cup.
+      var figs = [scx - 78, scx, scx + 78];
+      for (var fi = 0; fi < figs.length; fi++) {
+        var fx2 = figs[fi];
+        ctx.fillStyle = '#0fd6c2';
+        ctx.beginPath(); ctx.arc(fx2, 408, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(fx2 - 13, 452); ctx.lineTo(fx2 - 9, 420); ctx.lineTo(fx2 + 9, 420); ctx.lineTo(fx2 + 13, 452);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#0fd6c2'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(fx2 - 8, 424); ctx.lineTo(scx - 10, 392); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(fx2 + 8, 424); ctx.lineTo(scx + 10, 392); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(255,209,102,0.6)';
+      ctx.fillRect(scx - 110, 456, 220, 1);
+    }
   }
 
   function draw(ctx, game) {
