@@ -25,10 +25,10 @@
     shotPolicy: { formation: '532', tactic: 'COUNTER', routine: 'NEAR', policy: 'patient',
       subs: [{ minute: 60, kind: 'attacker', team: 'home' }, { minute: 75, kind: 'fresh', team: 'home' }] },
     captions: {
-      cover: 'KOTA FC 1-0, 87:00. The smallest club in the league, three minutes from a cup-final win. Shoot, pass, or dribble?',
-      choice: 'CUP FINAL - pick the shape. 5-3-2 + COUNTER + NEAR post: the proven choices before the biggest match of the season.',
-      table: 'Eight teams, one table - KOTA FC 7th on 13 points, 0 matches left. The cup bracket: QF won, SF won, FINAL won. Strip: SQUAD 62/90 - FORM L-W-D-L-W - MANDAT: title race by MD14 - TRUST 32%.',
-      ledger: 'CUP FINAL - 1-0. 13 points, 9-12, RIZKY 2 goals. CUP WINNERS.'
+      cover: 'MD4 away at PELITA - KOTA 1-0, 87:00. LUKMAN just scored the 79\' late winner; the strip shows the real state before MD4: TRUST 61%, FORM L-W-D, 4 PTS. Shoot, pass, or dribble?',
+      choice: 'MD12 away at GARUDA - pick the shape. 8th in the league, TRUST 35%, the board\'s patience nearly gone: 5-3-2 + COUNTER + NEAR post before the match that starts the rescue.',
+      table: 'MD14 final table - KOTA FC 7th on 13 points, 0 matches left. The cup bracket: QF won, SF won, FINAL won. Strip: SQUAD 62/90 - FORM L-W-D-L-W - MANDAT: title race by MD14 - TRUST 32%.',
+      ledger: 'FINAL - CUP WINNERS. 7th in the league, 13 points, 9-12, RIZKY 2 goals. TRUST 32% after the cup lifts the season.'
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;

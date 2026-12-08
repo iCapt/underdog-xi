@@ -67,7 +67,7 @@
   var TACTICS = [
     { id: 'PRESS', name: 'High Press', chance: 1.15, conv: 0.95, drain: 1.20, blurb: 'win it high, burn energy' },
     { id: 'COUNTER', name: 'Counter Attack', chance: 0.90, conv: 1.12, drain: 0.95, blurb: 'fewer chances, sharper ones' },
-    { id: 'POSSESS', name: 'Possession', chance: 0.95, conv: 1.05, drain: 0.90, blurb: 'keep the ball, pick the moment' },
+    { id: 'POSSESS', name: 'Possession', chance: 0.95, conv: 1.05, drain: 0.90, blurb: 'keep it, pick the moment' },
     { id: 'BUS',   name: 'Park the Bus', chance: 0.80, conv: 0.90, drain: 0.85, blurb: 'defend deep, frustrate them' }
   ];
 

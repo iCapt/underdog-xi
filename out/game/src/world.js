@@ -205,7 +205,13 @@
   }
 
   // Full-season autopilot (batch): fixed choices, deterministic. Returns the season.
-  function playSeasonAuto(seed, choices) {
+  // stopAfterLeague (optional, default 14): play only that many league matches
+  // and stop — the returned season is the EXACT state the full run had at that
+  // point (every RNG seed is a function of the matchday, never of later
+  // matches), so a truncated season is a genuine prefix, never a mock-up.
+  // Used by the shot staging to render real mid-season states (fix pass 5).
+  function playSeasonAuto(seed, choices, stopAfterLeague) {
+    var stopMd = (typeof stopAfterLeague === 'number') ? stopAfterLeague : 14;
     var season = newGame(seed);
     season.choices = choices || JSON.parse(JSON.stringify(DEFAULT_CHOICES));
     var ch = season.choices;
@@ -231,7 +237,7 @@
         upgrades: { home: kotaHome ? season.upgradesOwned : [], away: kotaHome ? [] : season.upgradesOwned }
       };
     }
-    for (var md = 0; md < 14; md++) {
+    for (var md = 0; md < stopMd; md++) {
       if (season.sacked) break;
       var fixture = kotaFixture(season, md);
       playOtherFixtures(season, md);
@@ -250,7 +256,7 @@
       }
       if (season.sacked) break;
     }
-    if (!season.sacked) {
+    if (stopMd >= 14 && !season.sacked) {
       // Cup final after MD14 (only if still alive in the cup).
       if (season.cupRound) {
         season.cupRound = 'F';

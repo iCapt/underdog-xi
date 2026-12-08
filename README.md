@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/iCapt/underdog-xi/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/iCapt/underdog-xi/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 
-**UNDERDOG XI — 8 teams, 14 matchdays, 16 players: take the smallest club in the league to the title.**
+**UNDERDOG XI — 8 teams, 14 matchdays, 16 players: take the smallest club in the league to lift the cup.**
 
 You are the manager-player of KOTA FC, the smallest club in an 8-team league. Play 14 league matchdays + the cup (QF/SF/F). Win the league or lift the cup — with a squad that remembers every win, every injury and every red card.
 
@@ -39,10 +39,10 @@ Open `game/index.html` in desktop Chrome. No network requests; keyboard + mouse.
 
 Real renders of the game's own code (`?shot=cover|choice|table|ledger`, seed 8):
 
-1. `1-cover.jpg` — the CUP FINAL at 87:00, KOTA 1–0, with the shoot/pass/dribble call.
-2. `2-choice.jpg` — the formation screen before the CUP FINAL: 5-3-2 + COUNTER + NEAR post, the proven choices (formation/tactics + set-piece routines).
-3. `3-table.jpg` — the league table + cup bracket at the end of the season.
-4. `4-ledger.jpg` — CUP WINNERS + the final Season Ledger.
+1. `1-cover.jpg` — MD4 away at PELITA, 87:00 — KOTA 1–0 on LUKMAN's 79' late winner, with the shoot/pass/dribble call, under the floodlights with the crowd on the pitch edges. The strip shows the real state before MD4 (TRUST 61%, FORM L-W-D, 4 PTS, FATIGUE 67%).
+2. `2-choice.jpg` — the formation screen before MD12 away at GARUDA — 8th in the league, TRUST 35%, the board's patience nearly gone: 5-3-2 + COUNTER + NEAR post, the proven choices (formation/tactics + set-piece routines); each formation card shows its dot-diagram, the selected shape has a gold border.
+3. `3-table.jpg` — the MD14 final league table + cup bracket at the end of the season, with the FORM W/D/L chips below.
+4. `4-ledger.jpg` — FINAL — CUP WINNERS + the final Season Ledger, the cup run (QF/SF/F all 1-0 vs PELITA/SINAR/OMBAK) and the training spend layer (28 PTS), gold cup emblem above the title.
 
 ## License
 

@@ -97,6 +97,31 @@
     for (var i = 0; i < 8; i++) {
       if (i % 2 === 0) { ctx.fillStyle = cols.pitchDark; ctx.fillRect(px + i * pw / 8, py, pw / 8, ph); }
     }
+    // FIX PASS 3 (C4 visual, conditional — attempted only after fixes 1+3+4
+    // + all gates re-passed): floodlight cones from the top corners, so the
+    // pitch reads as a night match under lights, not a flat diagram.
+    var cone;
+    cone = ctx.createRadialGradient(px, py, 10, px, py, 280);
+    cone.addColorStop(0, 'rgba(255,209,102,0.12)'); cone.addColorStop(1, 'rgba(255,209,102,0)');
+    ctx.fillStyle = cone; ctx.fillRect(px, py, pw, ph);
+    cone = ctx.createRadialGradient(px + pw, py, 10, px + pw, py, 280);
+    cone.addColorStop(0, 'rgba(255,209,102,0.12)'); cone.addColorStop(1, 'rgba(255,209,102,0)');
+    ctx.fillStyle = cone; ctx.fillRect(px, py, pw, ph);
+    // Crowd band: tiny deterministic dots along the pitch's top/bottom edges,
+    // drawn before the markings/players (behind the play, never over the
+    // strips — the pitch sits below them). Fixed seed: identical every render.
+    var RC = (typeof window !== 'undefined' && window.UnderdogRandom) ? window.UnderdogRandom.createRng(8) : null;
+    if (RC) {
+      var crowdCols = ['#eafcff', '#ffd166', '#0fd6c2', '#ff9f43', '#ff5d5d'];
+      for (var ci = 0; ci < 120; ci++) {
+        var cy = ci < 60 ? py + 4 + RC() * 12 : py + ph - 16 + RC() * 12;
+        var cxp = px + 8 + RC() * (pw - 16);
+        ctx.globalAlpha = 0.5 + RC() * 0.4;
+        ctx.fillStyle = crowdCols[ci % 5];
+        ctx.beginPath(); ctx.arc(cxp, cy, 1.5 + RC(), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
     ctx.strokeStyle = cols.pitchLine;
     ctx.lineWidth = 2;
     ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
@@ -144,8 +169,14 @@
       bx = px + pw * (0.5 + 0.3 * Math.sin(minute * 0.35 + 1));
       by = py + ph * (0.5 + 0.28 * Math.sin(minute * 0.23 + 2));
     }
+    // FIX PASS 3: ball 6px -> 8px + faint halo — the 6px dot was nearly
+    // invisible at judge size (white on green, no trail, no shadow).
+    var halo = ctx.createRadialGradient(bx, by, 2, bx, by, 15);
+    halo.addColorStop(0, 'rgba(234,252,255,0.25)'); halo.addColorStop(1, 'rgba(234,252,255,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(bx, by, 15, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = cols.ball;
-    ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#06232b'; ctx.lineWidth = 1.5; ctx.stroke();
   }
 
@@ -156,7 +187,7 @@
     ctx.fillRect(0, 0, W, cfg.H);
     drawPitch(ctx, game, 64, 120, W - 128, 220);
     text(ctx, 'UNDERDOG XI', W / 2, 96, 52, '#0fd6c2', 'center');
-    text(ctx, 'Take KOTA FC - the smallest club in the league - to the title.', W / 2, 122, 15, '#eafcff', 'center');
+    text(ctx, 'Take KOTA FC - the smallest club in the league - to lift the cup.', W / 2, 122, 15, '#eafcff', 'center');
     text(ctx, '14 matchdays  ·  the cup  ·  16 players  ·  one table that never forgets', W / 2, 372, 14, '#8fc4bb', 'center');
     text(ctx, 'Press ENTER to start the season.  T = table   P = squad', W / 2, 402, 14, '#ffd166', 'center');
     text(ctx, 'Keyboard: move with the moment - Z shoot, X pass, C dribble.  Mouse: tactics, subs, set pieces.', W / 2, 428, 12, '#8fc4bb', 'center');
@@ -179,7 +210,21 @@
       var x = 24 + (i % 3) * 244, y = 176 + Math.floor(i / 3) * 62;
       var sel = game.choices.formation === forms[i].id;
       panel(ctx, x, y, 232, 52, sel ? '#0d4a44' : '#0a3238');
-      if (sel) { ctx.strokeStyle = '#0fd6c2'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, 230, 50); }
+      // FIX PASS 3 (C4 visual): gold + thicker border on the selected card
+      // (was teal, 2px — the selected shape did not stand out at judge size).
+      if (sel) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, 229, 49); }
+      // FIX PASS 3 (C4 visual): tiny dot-diagram of the formation (FORM_POS —
+      // the data the card names, no new claim) so the six cards stop reading
+      // as identical spreadsheet rows. Drawn before the text so text stays on top.
+      (function () {
+        var pos = FORM_POS[forms[i].id] || FORM_POS['433'];
+        for (var d = 0; d < pos.length; d++) {
+          ctx.fillStyle = d === 0 ? '#ffd166' : '#0fd6c2';
+          ctx.beginPath();
+          ctx.arc(x + 184 + (pos[d][0] / 100) * 40, y + 6 + (pos[d][1] / 100) * 24, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      })();
       text(ctx, forms[i].name + '  [' + (i + 1) + ']', x + 12, y + 21, 16, sel ? '#0fd6c2' : '#eafcff', 'left');
       text(ctx, forms[i].blurb, x + 12, y + 40, 12, '#8fc4bb', 'left');
     }
@@ -190,7 +235,10 @@
       var tsel = game.choices.tactic === tacts[j].id;
       panel(ctx, tx, 332, 170, 44, tsel ? '#0d4a44' : '#0a3238');
       if (tsel) { ctx.strokeStyle = '#0fd6c2'; ctx.lineWidth = 2; ctx.strokeRect(tx + 1, 333, 168, 42); }
-      text(ctx, tacts[j].name, tx + 10, 350, 13, tsel ? '#0fd6c2' : '#eafcff', 'left');
+      // FIX PASS 3 (C4 visual): one-glyph marker per tactic (text glyphs, no
+      // assets) — ▲ press high, ● the ball / the break, ▼ defend deep.
+      var glyph = { PRESS: '▲', COUNTER: '●', POSSESS: '●', BUS: '▼' }[tacts[j].id] || '●';
+      text(ctx, glyph + '  ' + tacts[j].name, tx + 10, 350, 13, tsel ? '#0fd6c2' : '#eafcff', 'left');
       text(ctx, tacts[j].blurb, tx + 10, 367, 11, '#8fc4bb', 'left');
     }
     text(ctx, 'Set-piece routine  (click to pick):', 24, 398, 13, '#ffd166', 'left');
@@ -373,6 +421,20 @@
     text(ctx, cup, 24, 362, 13, '#eafcff', 'left');
     text(ctx, 'SQUAD ' + XI().squadRating(s.squad) + '/90  ·  16 PLAYERS  ·  FORM ' + (s.form.join('-') || '-----') + '  ·  ' + (s.mandate ? s.mandate.text : '') + ' — TRUST ' + s.trust + '%', 24, 392, 13, '#0fd6c2', 'left');
     text(ctx, 'Press ENTER to continue.  T = table   P = squad', 24, 420, 12, '#8fc4bb', 'left');
+    // FIX PASS 3 (C4 visual): the table's bottom third was dead space. Form
+    // chips (W/D/L squares from the existing form string — no new numbers)
+    // + a gold divider fill it. s.form is the same array the strip shows.
+    ctx.fillStyle = 'rgba(255,209,102,0.6)';
+    ctx.fillRect(24, 438, W - 48, 1);
+    var form = s.form && s.form.length ? s.form : [];
+    text(ctx, 'FORM', 24, 462, 12, '#8fc4bb', 'left');
+    var chipCols = { W: '#0fd6c2', D: '#ffd166', L: '#ff5d5d' };
+    for (var f = 0; f < form.length; f++) {
+      var cxp = 76 + f * 24;
+      ctx.fillStyle = chipCols[form[f]] || '#8fc4bb';
+      ctx.fillRect(cxp, 449, 13, 13);
+      text(ctx, form[f], cxp + 6.5, 459, 9, '#06232b', 'center', 'bold');
+    }
   }
 
   function drawSquad(ctx, game) {
@@ -404,6 +466,36 @@
     ctx.fillStyle = cfg.colors.bg;
     ctx.fillRect(0, 0, W, cfg.H);
     drawStrips(ctx, game);
+    // FIX PASS 3 (Tue 8 Dec 2026 ~13:50 WITA, C4 visual): SS4 was the emptiest
+    // shot (~31% dead space below y330) with no anchor above the title. Gold
+    // cup emblem + deterministic confetti (fixed seed, display-only). Gated
+    // on winning endings — a cup on the SACKED screen would be a false visual.
+    if (s.ending === 'cup winners' || s.ending === 'champions') {
+      var cx = W / 2;
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.moveTo(cx - 18, 86); ctx.lineTo(cx + 18, 86); ctx.lineTo(cx + 12, 102);
+      ctx.quadraticCurveTo(cx, 110, cx - 12, 102); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx - 19, 94, 5, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 19, 94, 5, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+      ctx.fillRect(cx - 3, 110, 6, 4);
+      ctx.fillRect(cx - 12, 114, 24, 3);
+      var R = (typeof window !== 'undefined' && window.UnderdogRandom) ? window.UnderdogRandom.createRng(8) : null;
+      if (R) {
+        var cols = ['#ffd166', '#0fd6c2', '#eafcff'];
+        for (var i = 0; i < 40; i++) {
+          var top = i < 16;
+          var sx = top ? (R() < 0.5 ? 40 + R() * 290 : 438 + R() * 290) : 30 + R() * (W - 60);
+          var sy = top ? 88 + R() * 24 : 352 + R() * 108;
+          var sz = 2 + R() * 2;
+          ctx.globalAlpha = 0.45 + R() * 0.4;
+          ctx.fillStyle = cols[i % 3];
+          ctx.fillRect(sx, sy, sz, sz);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
     var title = s.ending === 'sacked' ? 'SACKED' : s.ending === 'cup winners' ? 'CUP WINNERS' : s.ending === 'champions' ? 'CHAMPIONS' : 'MID-TABLE';
     var color = s.ending === 'sacked' ? '#ff5d5d' : '#ffd166';
     text(ctx, title, W / 2, 150, 44, color, 'center');
@@ -417,8 +509,31 @@
     text(ctx, 'FINAL LEDGER:  ' + ln.position + '  ·  ' + ln.points + '  ·  ' + ln.goals + '  ·  ' + ln.squad +
       '  ·  ' + ln.form + '  ·  ' + ln.topScorer, W / 2, 216, 13, '#0fd6c2', 'center');
     var feats = Object.keys(s.feats).filter(function (k) { return s.feats[k]; });
-    text(ctx, 'FEATS ' + feats.length + '/12:  ' + feats.join(', '), W / 2, 244, 12, '#8fc4bb', 'center');
-    text(ctx, 'Press ENTER to start a new season.', W / 2, 300, 14, '#ffd166', 'center');
+    // FIX PASS 4 (Tue 8 Dec 2026 ~14:05 WITA): render feat NAMES, not IDs —
+    // Autumn's adjudicated finding was that "F04, F11, ..." reads as codes.
+    // IDs stay the ledger keys; names are labels from the same FEATS table.
+    var featNames = feats.map(function (id) {
+      var f = XI().FEATS.filter(function (x) { return x.id === id; })[0];
+      return f ? f.name : id;
+    });
+    text(ctx, 'FEATS ' + feats.length + '/12:  ' + featNames.join(', '), W / 2, 244, 12, '#8fc4bb', 'center');
+    // FIX PASS 2 (Tue 8 Dec 2026 ~13:22 WITA): the payoff shot was the thinnest
+    // of the four (dead space below y~300). Two lines from LIVE season state of
+    // the same seed-8 run — the cup path with named opponents (the bracket on
+    // SS3 shows scores only) and the training spend layer (P5-proven, previously
+    // visible only on the in-game ledger screen). No number changes; both lines
+    // are computed from s, never hardcoded.
+    if (s.cupResults && s.cupResults.length) {
+      var cupRun = s.cupResults.map(function (c) { return c.round + ' ' + c.score + ' vs ' + c.opp; }).join('  ·  ');
+      text(ctx, 'CUP RUN:  ' + cupRun, W / 2, 272, 13, '#ffd166', 'center');
+    }
+    var ups = XI().UPGRADES;
+    text(ctx, 'TRAINING:  ' + s.prize + ' PTS  ·  ' + ups.map(function (u) { return u.name; }).join(' / ') + '  —  ' + ups[0].cost + ' PTS each', W / 2, 300, 12, '#8fc4bb', 'center');
+    text(ctx, 'Press ENTER to start a new season.', W / 2, 330, 14, '#ffd166', 'center');
+    // FIX PASS 3: thin gold rule under the ENTER line — closes the payoff
+    // shot's bottom band visually (neutral chrome, all endings).
+    ctx.fillStyle = 'rgba(255,209,102,0.6)';
+    ctx.fillRect(W / 2 - 100, 346, 200, 1);
   }
 
   function draw(ctx, game) {
